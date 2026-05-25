@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Test de Liderazgo Maxwell · Mishell Fontalvo</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; background: #f0f7f4; color: #1a1a1a; min-height: 100vh; }
+  :root {
+    --em: #1D9E75; --em-light: #E1F5EE; --em-dark: #085041;
+    --gold: #BA7517; --gold-light: #FAEEDA; --gold-mid: #EF9F27;
+    --red: #A32D2D; --red-light: #FCEBEB;
+    --radius: 12px; --radius-sm: 8px;
+  }
+  .app { max-width: 680px; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
+  .screen { display: none; }
+  .screen.active { display: block; }
+  .header { background: var(--em-dark); color: #fff; padding: 1.75rem 1.5rem; border-radius: var(--radius); margin-bottom: 1.25rem; text-align: center; }
+  .logo-text { font-size: 11px; letter-spacing: 3px; color: var(--gold-mid); text-transform: uppercase; margin-bottom: 6px; font-weight: 600; }
+  .header h1 { font-size: 24px; font-weight: 700; color: #fff; margin-bottom: 4px; }
+  .header p { font-size: 14px; color: #9FE1CB; }
+  .header-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; text-align: left; }
+  .card { background: #fff; border: 1px solid rgba(0,0,0,0.08); border-radius: var(--radius); padding: 1.5rem; margin-bottom: 1rem; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+  .btn { display: inline-flex; align-items: center; gap: 8px; padding: 11px 26px; border-radius: var(--radius-sm); font-size: 15px; font-weight: 600; cursor: pointer; border: none; transition: all 0.18s; }
+  .btn-primary { background: var(--em); color: #fff; }
+  .btn-primary:hover { background: var(--em-dark); }
+  .btn-outline { background: transparent; border: 2px solid var(--em); color: var(--em); }
+  .btn-outline:hover { background: var(--em-light); }
+  .btn-white { background: transparent; border: 2px solid #fff; color: #fff; }
+  .btn-white:hover { background: rgba(255,255,255,0.15); }
+  .btn-danger { background: transparent; border: 2px solid var(--red); color: var(--red); }
+  .btn-danger:hover { background: var(--red-light); }
+  .btn-sm { padding: 7px 14px; font-size: 13px; }
+  .btn-group { display: flex; gap: 10px; flex-wrap: wrap; }
+  .btn-group.end { justify-content: flex-end; }
+  .btn-group.center { justify-content: center; }
+  .field { margin-bottom: 1rem; }
+  .field label { font-size: 14px; color: #6b7280; font-weight: 500; display: block; margin-bottom: 5px; }
+  .field input, .field select { width: 100%; padding: 11px 14px; border: 1.5px solid #d1d5db; border-radius: var(--radius-sm); font-size: 15px; color: #1a1a1a; background: #fff; transition: border 0.15s; }
+  .field input:focus, .field select:focus { outline: none; border-color: var(--em); box-shadow: 0 0 0 3px rgba(29,158,117,0.12); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 480px) { .grid2 { grid-template-columns: 1fr; } }
+  .progress-wrap { margin-bottom: 1.25rem; }
+  .progress-label { display: flex; justify-content: space-between; font-size: 13px; color: #6b7280; margin-bottom: 6px; }
+  .progress-bar { height: 7px; background: #d1fae5; border-radius: 99px; overflow: hidden; }
+  .progress-fill { height: 100%; background: var(--em); border-radius: 99px; transition: width 0.4s ease; }
+  .level-header { display: flex; align-items: center; gap: 14px; margin-bottom: 1.25rem; }
+  .level-num { width: 46px; height: 46px; border-radius: 50%; background: var(--em); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 700; flex-shrink: 0; }
+  .level-title { font-size: 19px; font-weight: 700; }
+  .level-sub { font-size: 13px; color: #6b7280; margin-top: 2px; }
+  .check-item { display: flex; align-items: flex-start; gap: 12px; padding: 12px; border-radius: var(--radius-sm); margin-bottom: 8px; border: 1.5px solid #e5e7eb; cursor: pointer; transition: all 0.15s; user-select: none; }
+  .check-item:hover { background: var(--em-light); border-color: var(--em); }
+  .check-item.checked { background: var(--em-light); border-color: var(--em); }
+  .check-item input[type=checkbox] { width: 19px; height: 19px; accent-color: var(--em); flex-shrink: 0; margin-top: 1px; cursor: pointer; }
+  .check-item span { font-size: 14px; line-height: 1.55; }
+  .check-hint { font-size: 13px; color: #6b7280; margin-bottom: 1rem; background: #f9fafb; padding: 10px 14px; border-radius: var(--radius-sm); border-left: 3px solid var(--em); }
+  .result-hero { text-align: center; padding: 2rem 1rem; }
+  .result-badge { background: var(--em-dark); color: var(--gold-mid); padding: 7px 20px; border-radius: 99px; font-size: 13px; font-weight: 700; display: inline-block; margin-bottom: 1rem; }
+  .result-num { font-size: 72px; font-weight: 800; color: var(--em); line-height: 1; }
+  .result-name { font-size: 26px; font-weight: 700; margin: 6px 0 8px; }
+  .result-person { font-size: 14px; color: #6b7280; }
+  .section-title { font-size: 16px; font-weight: 700; margin-bottom: 0.75rem; color: var(--em-dark); }
+  .info-box { padding: 1rem 1.25rem; border-radius: var(--radius-sm); margin-bottom: 1rem; font-size: 14px; line-height: 1.75; }
+  .info-box.green { background: var(--em-light); border-left: 4px solid var(--em); color: var(--em-dark); }
+  .info-box.gold { background: var(--gold-light); border-left: 4px solid var(--gold); color: #633806; }
+  .info-box.blue { background: #EFF6FF; border-left: 4px solid #3B82F6; color: #1e3a5f; }
+  .info-box.purple { background: #F5F3FF; border-left: 4px solid #7C3AED; color: #3b0764; }
+  .tool-item { background: #f9fafb; border: 1px solid #e5e7eb; border-radius: var(--radius-sm); padding: 12px 14px; margin-bottom: 8px; font-size: 14px; line-height: 1.6; }
+  .tool-item strong { color: var(--em-dark); display: block; margin-bottom: 4px; font-size: 13px; text-transform: uppercase; letter-spacing: 0.3px; }
+  .stats-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; margin-bottom: 1rem; }
+  @media (max-width: 480px) { .stats-grid { grid-template-columns: 1fr; } }
+  .stat-card { background: #fff; border: 1px solid rgba(0,0,0,0.08); border-radius: var(--radius-sm); padding: 1rem; text-align: center; }
+  .stat-label { font-size: 11px; color: #6b7280; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; }
+  .stat-value { font-size: 30px; font-weight: 800; }
+  .list-header { padding: 1rem 1.25rem; border-bottom: 1px solid #f0f0f0; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .list-header span { font-size: 15px; font-weight: 700; }
+  .search-input { padding: 9px 14px; font-size: 14px; border: 1.5px solid #d1d5db; border-radius: var(--radius-sm); background: #fff; color: #1a1a1a; width: 220px; }
+  .search-input:focus { outline: none; border-color: var(--em); }
+  .admin-row { display: flex; align-items: center; gap: 8px; padding: 12px 14px; border-bottom: 1px solid #f5f5f5; flex-wrap: wrap; }
+  .admin-row:hover { background: #f9fefe; }
+  .admin-row:last-child { border-bottom: none; }
+  .row-name { flex: 2; font-weight: 600; font-size: 14px; min-width: 120px; }
+  .row-info { flex: 2; color: #6b7280; font-size: 13px; min-width: 140px; }
+  .badge { display: inline-block; padding: 4px 12px; border-radius: 99px; font-size: 12px; font-weight: 700; }
+  .badge-1 { background: #E1F5EE; color: #085041; }
+  .badge-2 { background: #DBEAFE; color: #1e40af; }
+  .badge-3 { background: #FEF3C7; color: #92400e; }
+  .badge-4 { background: #EDE9FE; color: #4c1d95; }
+  .badge-5 { background: #FEE2E2; color: #7f1d1d; }
+  .detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; font-size: 14px; }
+  @media (max-width: 480px) { .detail-grid { grid-template-columns: 1fr; } }
+  .detail-field .dk { color: #6b7280; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 2px; }
+  .detail-field .dv { color: #1a1a1a; font-weight: 500; }
+  .levels-strip { display: grid; grid-template-columns: repeat(5,1fr); gap: 8px; margin-bottom: 1.25rem; }
+  .level-pill { background: #fff; border: 1px solid rgba(0,0,0,0.08); border-radius: var(--radius-sm); padding: 0.75rem 0.5rem; text-align: center; }
+  .level-pill .lp-num { font-size: 22px; font-weight: 800; color: var(--em); }
+  .level-pill .lp-name { font-size: 11px; color: #6b7280; margin-top: 2px; }
+  .login-wrap { max-width: 400px; margin: 0 auto; }
+  .error-msg { color: var(--red); font-size: 13px; font-weight: 500; margin-bottom: 0.75rem; background: var(--red-light); padding: 8px 12px; border-radius: var(--radius-sm); }
+  .empty-state { text-align: center; padding: 2.5rem 1rem; color: #6b7280; font-size: 14px; }
+  .loading-state { text-align: center; padding: 2rem; color: #6b7280; font-size: 14px; }
+  .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: var(--em-dark); color: #fff; padding: 12px 24px; border-radius: 99px; font-size: 14px; font-weight: 500; z-index: 999; opacity: 0; transition: opacity 0.3s; pointer-events: none; white-space: nowrap; }
+  .toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="toast" id="toast"></div>
+
+  <!-- WELCOME -->
+  <div class="screen active" id="screen-welcome">
+    <div class="header">
+      <div class="logo-text">Mishell Fontalvo · Psicologa</div>
+      <h1>Test de Liderazgo</h1>
+      <p>5 Niveles segun John C. Maxwell</p>
+    </div>
+    <div class="card" style="text-align:center;padding:2rem;">
+      <p style="font-size:15px;color:#6b7280;line-height:1.75;margin-bottom:1.5rem;max-width:460px;margin-left:auto;margin-right:auto;">
+        Descubre en que nivel de liderazgo te encuentras actualmente. Responde con honestidad: no hay respuestas correctas ni incorrectas, solo tu realidad como lider.
+      </p>
+      <div class="btn-group center">
+        <button class="btn btn-primary" onclick="goTo('screen-datos')">Comenzar evaluacion</button>
+        <button class="btn btn-outline" onclick="goTo('screen-login')">Acceso admin</button>
+      </div>
+    </div>
+    <div class="levels-strip">
+      <div class="level-pill"><div class="lp-num">1</div><div class="lp-name">Posicion</div></div>
+      <div class="level-pill"><div class="lp-num">2</div><div class="lp-name">Permiso</div></div>
+      <div class="level-pill"><div class="lp-num">3</div><div class="lp-name">Produccion</div></div>
+      <div class="level-pill"><div class="lp-num">4</div><div class="lp-name">Desarrollo</div></div>
+      <div class="level-pill"><div class="lp-num">5</div><div class="lp-name">Cumbre</div></div>
+    </div>
+  </div>
+
+  <!-- DATOS -->
+  <div class="screen" id="screen-datos">
+    <div class="header">
+      <div class="logo-text">Mishell Fontalvo · Psicologa</div>
+      <h1>Datos del evaluado</h1>
+    </div>
+    <div class="card">
+      <div class="field"><label>Nombre completo *</label><input type="text" id="d-nombre" placeholder="Ej. Carlos Ramirez Perez"></div>
+      <div class="grid2">
+        <div class="field"><label>Cargo / Rol *</label><input type="text" id="d-cargo" placeholder="Ej. Gerente de area"></div>
+        <div class="field"><label>Empresa / Organizacion *</label><input type="text" id="d-empresa" placeholder="Ej. Empresa XYZ"></div>
+      </div>
+      <div class="grid2">
+        <div class="field"><label>Correo electronico</label><input type="email" id="d-email" placeholder="correo@empresa.com"></div>
+        <div class="field"><label>Ciudad</label><input type="text" id="d-ciudad" placeholder="Ej. Barranquilla"></div>
+      </div>
+      <div class="field"><label>Area o departamento</label><input type="text" id="d-area" placeholder="Ej. Ventas, RRHH, Operaciones"></div>
+      <div class="field">
+        <label>Cuantas personas lideras actualmente?</label>
+        <select id="d-personas">
+          <option value="">Selecciona...</option>
+          <option>Ninguna</option><option>1 a 5</option><option>6 a 15</option><option>16 a 30</option><option>Mas de 30</option>
+        </select>
+      </div>
+      <div class="btn-group end">
+        <button class="btn btn-outline" onclick="goTo('screen-welcome')">Atras</button>
+        <button class="btn btn-primary" onclick="iniciarTest()">Iniciar test</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TEST -->
+  <div class="screen" id="screen-test">
+    <div class="header">
+      <div class="logo-text">Mishell Fontalvo · Psicologa</div>
+      <h1>Test de Liderazgo Maxwell</h1>
+      <p id="test-sub">Nivel 1 de 5</p>
+    </div>
+    <div class="progress-wrap">
+      <div class="progress-label"><span id="prog-label">Nivel 1 de 5</span><span id="prog-pct">20%</span></div>
+      <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:20%"></div></div>
+    </div>
+    <div class="card">
+      <div class="level-header">
+        <div class="level-num" id="lv-num">1</div>
+        <div><div class="level-title" id="lv-name">Posicion</div><div class="level-sub" id="lv-sub"></div></div>
+      </div>
+      <div class="check-hint">Selecciona las afirmaciones con las que te identificas en tu ejercicio de liderazgo actual.</div>
+      <div id="items-container"></div>
+      <div class="btn-group end" style="margin-top:1.25rem;">
+        <button class="btn btn-primary" onclick="siguienteNivel()">Siguiente</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESULTADO -->
+  <div class="screen" id="screen-resultado">
+    <div class="header">
+      <div class="logo-text">Mishell Fontalvo · Psicologa</div>
+      <h1>Tu perfil de liderazgo</h1>
+    </div>
+    <div class="card result-hero">
+      <div class="result-badge" id="res-badge"></div>
+      <div class="result-num" id="res-num"></div>
+      <div class="result-name" id="res-name"></div>
+      <div class="result-person" id="res-evaluado"></div>
+    </div>
+    <div class="card"><div class="section-title">Que significa este nivel?</div><div class="info-box green" id="res-descripcion"></div></div>
+    <div class="card"><div class="section-title">Fortalezas identificadas</div><div class="info-box blue" id="res-fortalezas"></div></div>
+    <div class="card"><div class="section-title">Areas de oportunidad</div><div class="info-box gold" id="res-areas"></div></div>
+    <div class="card"><div class="section-title">Herramientas practicas para crecer</div><div id="res-herramientas"></div></div>
+    <div class="card"><div class="section-title">Lo que dice Maxwell</div><div class="info-box purple" id="res-maxwell"></div></div>
+    <div class="card">
+      <div class="btn-group center">
+        <button class="btn btn-primary" onclick="exportarPDF('res')">Exportar informe PDF</button>
+        <button class="btn btn-outline" onclick="reiniciar()">Nueva evaluacion</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- LOGIN -->
+  <div class="screen" id="screen-login">
+    <div class="login-wrap">
+      <div class="header">
+        <div class="logo-text">Mishell Fontalvo · Psicologa</div>
+        <h1>Panel administrativo</h1>
+      </div>
+      <div class="card">
+        <div class="field"><label>Usuario</label><input type="text" id="login-user" placeholder="usuario"></div>
+        <div class="field"><label>Contrasena</label><input type="password" id="login-pass" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()"></div>
+        <div id="login-error" class="error-msg" style="display:none;">Usuario o contrasena incorrectos.</div>
+        <div class="btn-group end">
+          <button class="btn btn-outline" onclick="goTo('screen-welcome')">Atras</button>
+          <button class="btn btn-primary" onclick="doLogin()">Ingresar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADMIN -->
+  <div class="screen" id="screen-admin">
+    <div class="header">
+      <div class="header-row">
+        <div>
+          <div class="logo-text">Mishell Fontalvo · Psicologa</div>
+          <div style="font-size:20px;font-weight:700;color:#fff;">Panel administrativo</div>
+          <div style="font-size:13px;color:#9FE1CB;margin-top:2px;">Resultados del test de liderazgo Maxwell</div>
+        </div>
+        <button class="btn btn-white btn-sm" onclick="goTo('screen-welcome')">Salir</button>
+      </div>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-label">Total evaluados</div><div class="stat-value" id="stat-total" style="color:var(--em);">0</div></div>
+      <div class="stat-card"><div class="stat-label">Nivel promedio</div><div class="stat-value" id="stat-prom" style="color:var(--gold);">-</div></div>
+      <div class="stat-card"><div class="stat-label">Nivel mas frecuente</div><div class="stat-value" id="stat-frec" style="color:var(--em-dark);">-</div></div>
+    </div>
+    <div class="card" style="padding:0;overflow:hidden;">
+      <div class="list-header">
+        <span>Evaluados</span>
+        <input class="search-input" type="text" id="buscar-input" placeholder="Buscar por nombre..." oninput="filtrarEvaluados()">
+      </div>
+      <div id="admin-lista"><div class="loading-state">Cargando evaluados...</div></div>
+    </div>
+  </div>
+
+  <!-- DETALLE -->
+  <div class="screen" id="screen-detalle">
+    <div class="header">
+      <div class="header-row">
+        <div>
+          <div class="logo-text">Mishell Fontalvo · Psicologa</div>
+          <div style="font-size:18px;font-weight:700;color:#fff;" id="det-nombre-header">Detalle</div>
+        </div>
+        <button class="btn btn-white btn-sm" onclick="goTo('screen-admin')">Volver</button>
+      </div>
+    </div>
+    <div class="card">
+      <h3 style="font-size:15px;font-weight:700;margin-bottom:1rem;">Datos del evaluado</h3>
+      <div class="detail-grid">
+        <div class="detail-field"><div class="dk">Nombre</div><div class="dv" id="det-nombre"></div></div>
+        <div class="detail-field"><div class="dk">Cargo</div><div class="dv" id="det-cargo"></div></div>
+        <div class="detail-field"><div class="dk">Empresa</div><div class="dv" id="det-empresa"></div></div>
+        <div class="detail-field"><div class="dk">Ciudad</div><div class="dv" id="det-ciudad"></div></div>
+        <div class="detail-field"><div class="dk">Correo</div><div class="dv" id="det-email"></div></div>
+        <div class="detail-field"><div class="dk">Area</div><div class="dv" id="det-area"></div></div>
+        <div class="detail-field"><div class="dk">Personas que lidera</div><div class="dv" id="det-personas"></div></div>
+        <div class="detail-field"><div class="dk">Fecha</div><div class="dv" id="det-fecha"></div></div>
+      </div>
+    </div>
+    <div class="card result-hero" style="padding:1.5rem;">
+      <div class="result-badge" id="det-badge"></div>
+      <div class="result-num" id="det-num"></div>
+      <div class="result-name" id="det-name"></div>
+    </div>
+    <div class="card"><div class="section-title">Que significa este nivel?</div><div class="info-box green" id="det-descripcion"></div></div>
+    <div class="card"><div class="section-title">Fortalezas identificadas</div><div class="info-box blue" id="det-fortalezas"></div></div>
+    <div class="card"><div class="section-title">Areas de oportunidad</div><div class="info-box gold" id="det-areas"></div></div>
+    <div class="card"><div class="section-title">Herramientas practicas para crecer</div><div id="det-herramientas"></div></div>
+    <div class="card"><div class="section-title">Lo que dice Maxwell</div><div class="info-box purple" id="det-maxwell"></div></div>
+    <div class="card">
+      <div class="btn-group center">
+        <button class="btn btn-primary" onclick="exportarPDF('det')">Exportar informe PDF</button>
+        <button class="btn btn-outline" onclick="goTo('screen-admin')">Volver al panel</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzkWffEQQ6zSTMF3vSXrFKC9cDdAG0r7O5a7gNnKKFpQVYCvRgwnrUH-gHM5Z8dtH-xfg/exec';
+
+const NIVELES = [
+  {
+    num:1, name:"Posicion", sub:"El liderazgo basado en el cargo",
+    items:[
+      "Ejerzo mi liderazgo principalmente porque tengo un titulo o cargo formal.",
+      "Las personas de mi equipo me siguen porque es su obligacion, no porque lo elijan.",
+      "Uso las reglas y politicas como principal herramienta para dirigir a mi equipo.",
+      "Cuando hay conflictos, apelo a mi autoridad para resolverlos.",
+      "Me cuesta mantener la motivacion del equipo mas alla del cumplimiento basico.",
+      "Siento que mi influencia depende de que me vean como jefe o superior."
+    ],
+    descripcion:"El Nivel 1, llamado Posicion, es el punto de partida del liderazgo. En este nivel, tu autoridad proviene del titulo o cargo que ocupas dentro de la organizacion. Las personas te siguen porque deben hacerlo, no porque quieran. Esto no es negativo: todo lider comienza aqui. Sin embargo, quedarse en este nivel limita profundamente el impacto que puedes generar como lider.",
+    fortalezas:"- Tienes claridad sobre tu rol y responsabilidades dentro de la organizacion.\n- Conoces las reglas del juego institucional y sabes moverte dentro de ellas.\n- Eres consciente de la estructura jerarquica, lo que te da un punto de partida solido.\n- Cumples con las expectativas basicas de tu posicion.",
+    areas:"- La influencia real sobre tu equipo es limitada: las personas hacen lo minimo necesario.\n- Existe riesgo de generar ambientes de trabajo rigidos o poco comprometidos.\n- Las relaciones con el equipo pueden ser superficiales o meramente transaccionales.\n- Tu liderazgo depende del cargo: si lo pierdes, pierdes tambien tu influencia.\n- Puede haber resistencia silenciosa o falta de iniciativa en el equipo.",
+    herramientas:[
+      {titulo:"Practica del nombre", desc:"Aprende el nombre de cada persona de tu equipo y algo importante sobre su vida personal o profesional. Maxwell dice: 'A las personas no les importa cuanto sabes, hasta que saben cuanto te importan'."},
+      {titulo:"Agenda 1 a 1 semanal", desc:"Dedica 15-20 minutos semanales a cada miembro de tu equipo para escucharlos, no para dar instrucciones. Pregunta: Como estas? Que necesitas de mi? Que te esta dificultando el trabajo?"},
+      {titulo:"Diario de liderazgo", desc:"Escribe cada semana una reflexion: Hoy tome decisiones desde mi cargo o desde mis valores? Alguien me siguio voluntariamente hoy? Esta conciencia acelera el crecimiento."},
+      {titulo:"Lectura recomendada", desc:"Lee 'Los 5 Niveles de Liderazgo' de John C. Maxwell. Empieza con el capitulo del Nivel 2 para entender que habilidades relacionales debes desarrollar de forma intencional."},
+      {titulo:"Acto de servicio diario", desc:"Elige cada dia una accion pequena que demuestre que te importa tu equipo: traer informacion util, reconocer un logro, quitar un obstaculo. El liderazgo de permiso se construye en los detalles."}
+    ],
+    maxwell:"'El liderazgo es influencia, nada mas, nada menos. Si alguien te sigue solo porque tiene que hacerlo, no estas liderando: estas administrando. El verdadero liderazgo comienza cuando la gente elige seguirte.' - John C. Maxwell."
+  },
+  {
+    num:2, name:"Permiso", sub:"El liderazgo basado en las relaciones",
+    items:[
+      "Las personas de mi equipo me buscan voluntariamente para hablar o pedir orientacion.",
+      "Me intereso genuinamente por el bienestar personal y profesional de mi equipo.",
+      "He construido relaciones de confianza con quienes lidero.",
+      "El equipo se siente comodo expresando ideas, dudas o inconformidades conmigo.",
+      "Escucho activamente antes de dar instrucciones o tomar decisiones.",
+      "Mi equipo trabaja bien aunque yo no este presente supervisando.",
+      "Siento que las personas me siguen porque quieren, no solo porque deben."
+    ],
+    descripcion:"El Nivel 2, llamado Permiso, es donde el liderazgo empieza a volverse real. Aqui las personas te siguen porque quieren hacerlo, porque has construido relaciones genuinas basadas en la confianza y el respeto mutuo. El ambiente de trabajo mejora notablemente: hay mas comunicacion, mas colaboracion y mas compromiso emocional con el equipo.",
+    fortalezas:"- Has desarrollado habilidades relacionales solidas: escucha activa, empatia y comunicacion.\n- Tu equipo confia en ti y se siente seguro expresandose.\n- Generas ambientes de trabajo positivos donde las personas se sienten valoradas.\n- Tu influencia va mas alla del cargo: las personas te siguen porque les importas.\n- Tienes una base emocional fuerte para sostener el liderazgo en momentos dificiles.",
+    areas:"- El riesgo en este nivel es ser el lider buena persona sin generar resultados concretos.\n- Puede ser dificil tomar decisiones dificiles o confrontar situaciones por no afectar las relaciones.\n- Las relaciones sin resultados generan simpatia pero no credibilidad a largo plazo.\n- Algunos equipos pueden abusar de la confianza si no hay claridad sobre los objetivos.",
+    herramientas:[
+      {titulo:"Conversaciones de proposito", desc:"Conecta las tareas diarias con un proposito mayor. Pregunta a tu equipo: Por que importa lo que hacemos? Cuando las personas sienten que su trabajo tiene sentido, el compromiso con los resultados aumenta."},
+      {titulo:"Tablero de metas visibles", desc:"Define metas claras, medibles y visibles para el equipo. Maxwell ensena que los lideres productivos convierten la vision en accion. Sin metas concretas, las buenas relaciones no producen resultados."},
+      {titulo:"Reuniones de rendicion de cuentas", desc:"Implementa revisiones breves de avance semanales. No para controlar, sino para celebrar logros y resolver obstaculos. La responsabilidad compartida es clave para pasar al Nivel 3."},
+      {titulo:"Modela el camino", desc:"Se el primero en llegar, el primero en esforzarse, el primero en asumir responsabilidad. Maxwell dice: 'La gente hace lo que la gente ve'. Tu comportamiento es tu mensaje mas poderoso."},
+      {titulo:"Lectura recomendada", desc:"Lee 'Liderazgo, principios de oro' de Maxwell. Enfocate en los capitulos sobre resultados y productividad para entender como integrar las relaciones con el alto desempeno."}
+    ],
+    maxwell:"'Las personas primero necesitan sentir que les importas antes de que puedan importarles lo que sabes. Pero cuidado: el liderazgo de relaciones sin resultados solo produce popularidad, no impacto.' - John C. Maxwell."
+  },
+  {
+    num:3, name:"Produccion", sub:"El liderazgo basado en los resultados",
+    items:[
+      "Mi equipo logra consistentemente los objetivos y metas establecidas.",
+      "Soy reconocido dentro de mi organizacion por generar resultados concretos.",
+      "Modelo el trabajo duro, la disciplina y la excelencia con mi ejemplo.",
+      "Se priorizar, tomar decisiones y mantener al equipo enfocado en lo importante.",
+      "Mi presencia marca una diferencia visible en el rendimiento del equipo.",
+      "Tengo credibilidad ganada por los logros, no solo por el cargo.",
+      "Soy capaz de motivar al equipo hacia metas desafiantes."
+    ],
+    descripcion:"El Nivel 3, llamado Produccion, es donde el liderazgo genera impacto organizacional real. Las personas te siguen porque ven que produces resultados. Tienes credibilidad ganada en el campo, no solo en el organigrama. Tu equipo tiene proposito, claridad y motivacion. En este nivel, el liderazgo se vuelve visible y contagioso.",
+    fortalezas:"- Tienes alta credibilidad basada en resultados concretos y consistentes.\n- Eres un modelo de disciplina, excelencia y compromiso para tu equipo.\n- Sabes tomar decisiones bajo presion y mantener el rumbo hacia los objetivos.\n- Tu equipo tiene claridad sobre las metas y trabaja con motivacion hacia ellas.\n- Generas cultura de alto rendimiento de forma natural.",
+    areas:"- El principal riesgo del Nivel 3 es el sindrome del lider indispensable: hacerlo todo solo.\n- Puede haber dificultad para delegar porque confias mas en tu propio desempeno que en el del equipo.\n- El enfoque excesivo en resultados puede descuidar el desarrollo individual de las personas.\n- Si el equipo depende demasiado de ti, su desempeno cae cuando no estas presente.",
+    herramientas:[
+      {titulo:"Mapa de talentos del equipo", desc:"Identifica las fortalezas unicas de cada persona y asignales responsabilidades alineadas con ellas. Maxwell dice: 'Un lider conoce el camino, lo recorre y muestra el camino a otros'."},
+      {titulo:"Delegacion intencional", desc:"Delega no solo tareas, sino responsabilidades con autonomia real. Practica la regla del 80%: si alguien puede hacerlo al 80% de como lo harias tu, delegalo. El 20% restante se aprende haciendolo."},
+      {titulo:"Plan de mentoria individual", desc:"Elige a 1 o 2 personas con potencial y comienza a invertir tiempo en su desarrollo. Reunete con ellas mensualmente para hablar de carrera, fortalezas y metas de crecimiento."},
+      {titulo:"Celebracion de victorias del equipo", desc:"Cambia el foco de 'yo logre' a 'nosotros logramos'. Reconoce publicamente los aportes individuales. Los lideres del Nivel 4 multiplican el exito compartiendolo."},
+      {titulo:"Lectura recomendada", desc:"Lee 'Las 21 leyes irrefutables del liderazgo' de Maxwell. Especialmente la Ley del Proceso y la Ley de la Reproduccion, que explican como pasar de producir resultados a producir lideres."}
+    ],
+    maxwell:"'Los lideres del Nivel 3 son valiosos para la organizacion, pero su mayor limitacion es que piensan que su trabajo es hacer las cosas. Su verdadero trabajo es crear el ambiente donde otros puedan hacer grandes cosas.' - John C. Maxwell."
+  },
+  {
+    num:4, name:"Desarrollo de personas", sub:"El liderazgo que multiplica lideres",
+    items:[
+      "Invierto tiempo intencional en el crecimiento de las personas de mi equipo.",
+      "He ayudado a miembros de mi equipo a crecer, ascender o desarrollar nuevas habilidades.",
+      "Delego con el proposito explicito de desarrollar a otros, no solo de distribuir trabajo.",
+      "El equipo funciona con autonomia y criterio propio incluso en mi ausencia.",
+      "Mi mayor satisfaccion como lider es ver crecer a quienes acompano.",
+      "Tengo una cultura activa de retroalimentacion, aprendizaje y mejora continua.",
+      "Estoy formando lideres, no solo seguidores competentes.",
+      "Las personas que han estado bajo mi liderazgo han alcanzado nuevos niveles de responsabilidad."
+    ],
+    descripcion:"El Nivel 4, llamado Desarrollo de personas, es donde el liderazgo se vuelve transformador. Ya no se trata solo de lo que produces, sino de lo que produces en otros. Tu mayor logro no es tu propio desempeno, sino el crecimiento de las personas que lideras. En este nivel, el equipo es autonomo, comprometido y capaz de funcionar sin depender constantemente de ti.",
+    fortalezas:"- Tienes una vision de liderazgo que trasciende los resultados inmediatos.\n- Has construido relaciones profundas basadas en la inversion genuina en otros.\n- Tu equipo tiene un alto nivel de autonomia, criterio y compromiso.\n- Estas generando un efecto multiplicador: tu influencia crece a traves de otros.\n- Eres reconocido como un lider que deja huella en las personas.",
+    areas:"- El desafio en este nivel es identificar si realmente estas desarrollando lideres o solo personas competentes.\n- Puede ser dificil sostener el ritmo de inversion en personas cuando hay presion por resultados inmediatos.\n- Es necesario expandir la influencia mas alla de tu organizacion para alcanzar el Nivel 5.",
+    herramientas:[
+      {titulo:"Pipeline de liderazgo", desc:"Crea un mapa de los lideres que estas desarrollando y sus metas de crecimiento a 6, 12 y 24 meses. Revisalo trimestralmente. Un lider del Nivel 5 tiene un plan claro de sucesion."},
+      {titulo:"Comunidad de practica", desc:"Conecta a los lideres que estas desarrollando entre si para que se apoyen mutuamente. El aprendizaje entre pares acelera el crecimiento de todos."},
+      {titulo:"Impacto externo", desc:"Busca espacios para compartir tu experiencia fuera de tu organizacion: conferencias, mentorias externas, publicaciones. Maxwell dice que el Nivel 5 requiere construir reputacion mas alla de tu entorno inmediato."},
+      {titulo:"Legado escrito", desc:"Documenta tu filosofia de liderazgo: Que crees sobre las personas? Como tomas decisiones? Cuales son tus principios? Compartir tu modelo mental desarrolla a otros y refuerza tu propia claridad."}
+    ],
+    maxwell:"'La prueba definitiva del liderazgo no es lo que pasa cuando estas, sino lo que pasa cuando no estas. Si tu equipo crece, toma decisiones y avanza sin necesitarte, has logrado algo extraordinario.' - John C. Maxwell."
+  },
+  {
+    num:5, name:"Cumbre", sub:"El liderazgo que trasciende y deja legado",
+    items:[
+      "He desarrollado lideres que a su vez estan desarrollando a otros lideres.",
+      "Mi influencia va mas alla de mi organizacion: impacto mi sector, comunidad o campo profesional.",
+      "Soy reconocido como referente de liderazgo en mi industria o area de expertise.",
+      "Mi liderazgo esta basado en el caracter, los valores y el servicio genuino a otros.",
+      "He construido un legado visible en personas, equipos u organizaciones.",
+      "Mi vida y mi liderazgo son coherentes: vivo lo que predico.",
+      "Siento que estoy cumpliendo un proposito mayor que beneficia a muchos.",
+      "Las generaciones de lideres que he formado continuan multiplicando el impacto."
+    ],
+    descripcion:"El Nivel 5, llamado Cumbre, es el pico del liderazgo segun Maxwell. Muy pocas personas lo alcanzan en toda su carrera. En este nivel, tu influencia trasciende el cargo, la organizacion y el tiempo. Eres un lider de referencia cuyo impacto se mide no en resultados propios, sino en el legado que has construido en otros.",
+    fortalezas:"- Has construido un legado que trasciende tu presencia directa.\n- Tu influencia es multiplicadora: se propaga a traves de generaciones de lideres.\n- Tienes un nivel de credibilidad y respeto que va mas alla de cualquier cargo o titulo.\n- Tu liderazgo esta profundamente arraigado en el caracter y los valores.\n- Eres fuente de inspiracion y referencia para otros lideres en formacion.",
+    areas:"- El desafio en el Nivel 5 es la humildad: mantener los pies en la tierra cuando el reconocimiento es alto.\n- Es importante no descuidar las relaciones cercanas por la expansion de la influencia.\n- El reto es seguir creciendo y aprendiendo cuando ya eres referente para otros.",
+    herramientas:[
+      {titulo:"Mentoria de lideres senior", desc:"Continua buscando mentores que te desafien. Maxwell mismo, aun en su etapa mas madura, sigue aprendiendo de otros. Nadie llega a un punto donde ya no necesite crecer."},
+      {titulo:"Documentacion del legado", desc:"Escribe, ensena, comparte tu experiencia de forma sistematica. Un libro, un programa, una metodologia: transforma tu sabiduria en herramientas que otros puedan usar cuando ya no estes."},
+      {titulo:"Red de lideres de impacto", desc:"Conecta con otros lideres del Nivel 5 para desafiarte mutuamente, colaborar y ampliar el impacto colectivo. El hierro se afila con hierro."}
+    ],
+    maxwell:"'El Nivel 5 no se busca, se gana. Y se gana sirviendo a otros durante anos, sin importar el reconocimiento. Los lideres de la Cumbre no piensan en su legado: piensan en las personas. El legado es simplemente el resultado de una vida de liderazgo vivida con proposito y caracter.' - John C. Maxwell."
+  }
+];
+
+let nivelActual = 0, datosEvaluado = {}, respuestasPorNivel = [], _detalleActual = null, _todosEvaluados = [];
+
+function goTo(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+function iniciarTest() {
+  const nombre = document.getElementById('d-nombre').value.trim();
+  const cargo = document.getElementById('d-cargo').value.trim();
+  const empresa = document.getElementById('d-empresa').value.trim();
+  if (!nombre || !cargo || !empresa) { alert('Por favor completa los campos obligatorios: nombre, cargo y empresa.'); return; }
+  datosEvaluado = { nombre, cargo, empresa, email: document.getElementById('d-email').value.trim(), ciudad: document.getElementById('d-ciudad').value.trim(), area: document.getElementById('d-area').value.trim(), personas: document.getElementById('d-personas').value, fecha: new Date().toLocaleDateString('es-CO', {day:'2-digit', month:'long', year:'numeric'}) };
+  nivelActual = 0; respuestasPorNivel = [];
+  mostrarNivel(0); goTo('screen-test');
+}
+
+function mostrarNivel(idx) {
+  const n = NIVELES[idx];
+  document.getElementById('lv-num').textContent = n.num;
+  document.getElementById('lv-name').textContent = n.name;
+  document.getElementById('lv-sub').textContent = n.sub;
+  document.getElementById('test-sub').textContent = 'Nivel '+n.num+' de 5';
+  document.getElementById('prog-label').textContent = 'Nivel '+n.num+' de 5';
+  document.getElementById('prog-pct').textContent = (n.num*20)+'%';
+  document.getElementById('progress-fill').style.width = (n.num*20)+'%';
+  const cont = document.getElementById('items-container');
+  cont.innerHTML = '';
+  n.items.forEach((item,i) => {
+    const div = document.createElement('div');
+    div.className = 'check-item';
+    div.innerHTML = '<input type="checkbox" id="item-'+i+'"><span>'+item+'</span>';
+    div.onclick = e => { const cb = div.querySelector('input'); if (e.target.tagName!=='INPUT') cb.checked=!cb.checked; div.classList.toggle('checked',cb.checked); };
+    cont.appendChild(div);
+  });
+}
+
+function siguienteNivel() {
+  const checks = document.querySelectorAll('#items-container input[type=checkbox]');
+  let marcados = 0;
+  checks.forEach(c => { if(c.checked) marcados++; });
+  respuestasPorNivel.push({nivel:nivelActual+1, marcados, total:checks.length});
+  if (nivelActual < 4) { nivelActual++; mostrarNivel(nivelActual); }
+  else { calcularYMostrarResultado(); }
+}
+
+function calcularYMostrarResultado() {
+  let nivelFinal = 5;
+  for (let i=0; i<respuestasPorNivel.length; i++) {
+    if (respuestasPorNivel[i].marcados < respuestasPorNivel[i].total) { nivelFinal = respuestasPorNivel[i].nivel; break; }
+  }
+  mostrarResultado(nivelFinal);
+}
+
+function mostrarResultado(nivel) {
+  const n = NIVELES[nivel-1];
+  document.getElementById('res-badge').textContent = 'Nivel '+n.num+' - '+n.name;
+  document.getElementById('res-num').textContent = n.num;
+  document.getElementById('res-name').textContent = n.name;
+  document.getElementById('res-evaluado').textContent = datosEvaluado.nombre+' - '+datosEvaluado.cargo+' - '+datosEvaluado.empresa;
+  document.getElementById('res-descripcion').textContent = n.descripcion;
+  document.getElementById('res-fortalezas').textContent = n.fortalezas;
+  document.getElementById('res-areas').textContent = n.areas;
+  document.getElementById('res-maxwell').textContent = n.maxwell;
+  renderHerramientas('res-herramientas', n.herramientas);
+  const registro = {id:Date.now(), ...datosEvaluado, nivel:n.num, nivelNombre:n.name, descripcion:n.descripcion, fortalezas:n.fortalezas, areas:n.areas, maxwell:n.maxwell, herramientas:JSON.stringify(n.herramientas), action:'save'};
+  fetch(SCRIPT_URL, {method:'POST', body:JSON.stringify(registro)}).then(()=>showToast('Resultado guardado correctamente')).catch(()=>showToast('No se pudo guardar en la nube'));
+  goTo('screen-resultado');
+}
+
+function renderHerramientas(id, herramientas) {
+  const cont = document.getElementById(id);
+  cont.innerHTML = '';
+  herramientas.forEach(h => {
+    const div = document.createElement('div');
+    div.className = 'tool-item';
+    div.innerHTML = '<strong>'+h.titulo+'</strong>'+h.desc;
+    cont.appendChild(div);
+  });
+}
+
+function reiniciar() {
+  ['d-nombre','d-cargo','d-empresa','d-email','d-ciudad','d-area'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('d-personas').value='';
+  goTo('screen-welcome');
+}
+
+function doLogin() {
+  if (document.getElementById('login-user').value.trim()==='mishell' && document.getElementById('login-pass').value==='Mishell2024') {
+    document.getElementById('login-error').style.display='none';
+    cargarAdmin(); goTo('screen-admin');
+  } else { document.getElementById('login-error').style.display='block'; }
+}
+
+function cargarAdmin() {
+  document.getElementById('admin-lista').innerHTML='<div class="loading-state">Cargando evaluados...</div>';
+  ['stat-total','stat-prom','stat-frec'].forEach(id=>document.getElementById(id).textContent='...');
+  fetch(SCRIPT_URL).then(r=>r.json()).then(res=>{
+    if (!res.ok) throw new Error();
+    _todosEvaluados = res.data.reverse();
+    actualizarStats(_todosEvaluados);
+    document.getElementById('buscar-input').value='';
+    renderLista(_todosEvaluados);
+  }).catch(()=>{ document.getElementById('admin-lista').innerHTML='<div class="empty-state">No se pudo conectar con la base de datos.</div>'; });
+}
+
+function actualizarStats(lista) {
+  document.getElementById('stat-total').textContent=lista.length;
+  if (lista.length>0) {
+    document.getElementById('stat-prom').textContent=(lista.reduce((a,b)=>a+Number(b.nivel),0)/lista.length).toFixed(1);
+    const frec=lista.reduce((acc,g)=>{acc[g.nivel]=(acc[g.nivel]||0)+1;return acc;},{});
+    document.getElementById('stat-frec').textContent=Object.keys(frec).reduce((a,b)=>frec[a]>frec[b]?a:b);
+  } else { document.getElementById('stat-prom').textContent='-'; document.getElementById('stat-frec').textContent='-'; }
+}
+
+function renderLista(lista) {
+  const cont=document.getElementById('admin-lista');
+  if (!lista.length) { cont.innerHTML='<div class="empty-state">No se encontraron evaluados.</div>'; return; }
+  cont.innerHTML='';
+  lista.forEach(g=>{
+    const row=document.createElement('div'); row.className='admin-row';
+    row.innerHTML='<span class="row-name">'+g.nombre+'</span><span class="row-info">'+g.cargo+' - '+g.empresa+'</span><span class="badge badge-'+g.nivel+'">Nivel '+g.nivel+'</span><button class="btn btn-outline btn-sm" onclick="verDetalle(\''+g.id+'\')">Ver</button><button class="btn btn-danger btn-sm" onclick="eliminarEvaluado(\''+g.id+'\')">Eliminar</button>';
+    cont.appendChild(row);
+  });
+}
+
+function filtrarEvaluados() {
+  const q=document.getElementById('buscar-input').value.toLowerCase().trim();
+  renderLista(q?_todosEvaluados.filter(g=>g.nombre.toLowerCase().includes(q)):_todosEvaluados);
+}
+
+function eliminarEvaluado(id) {
+  if (!confirm('Seguro que deseas eliminar este evaluado?')) return;
+  fetch(SCRIPT_URL,{method:'POST',body:JSON.stringify({action:'delete',id})}).then(()=>{
+    _todosEvaluados=_todosEvaluados.filter(g=>String(g.id)!==String(id));
+    actualizarStats(_todosEvaluados); renderLista(_todosEvaluados); showToast('Evaluado eliminado');
+  }).catch(()=>showToast('No se pudo eliminar.'));
+}
+
+function verDetalle(id) {
+  const g=_todosEvaluados.find(x=>String(x.id)===String(id));
+  if (!g) return;
+  _detalleActual=g;
+  const n=NIVELES[Number(g.nivel)-1];
+  document.getElementById('det-nombre-header').textContent=g.nombre;
+  document.getElementById('det-nombre').textContent=g.nombre;
+  document.getElementById('det-cargo').textContent=g.cargo;
+  document.getElementById('det-empresa').textContent=g.empresa;
+  document.getElementById('det-ciudad').textContent=g.ciudad||'-';
+  document.getElementById('det-email').textContent=g.email||'-';
+  document.getElementById('det-area').textContent=g.area||'-';
+  document.getElementById('det-personas').textContent=g.personas||'-';
+  document.getElementById('det-fecha').textContent=g.fecha;
+  document.getElementById('det-badge').textContent='Nivel '+g.nivel+' - '+g.nivelNombre;
+  document.getElementById('det-num').textContent=g.nivel;
+  document.getElementById('det-name').textContent=g.nivelNombre;
+  document.getElementById('det-descripcion').textContent=n.descripcion;
+  document.getElementById('det-fortalezas').textContent=n.fortalezas;
+  document.getElementById('det-areas').textContent=n.areas;
+  document.getElementById('det-maxwell').textContent=n.maxwell;
+  renderHerramientas('det-herramientas',n.herramientas);
+  goTo('screen-detalle');
+}
+
+function exportarPDF(modo) {
+  if (!window.jspdf) { alert('Cargando libreria PDF, intenta en un momento.'); return; }
+  const {jsPDF}=window.jspdf;
+  const doc=new jsPDF({unit:'mm',format:'a4'});
+  const d=modo==='res'?datosEvaluado:_detalleActual;
+  const nivel=modo==='res'?parseInt(document.getElementById('res-num').textContent):Number(_detalleActual.nivel);
+  const n=NIVELES[nivel-1];
+  const em=[13,158,117],gold=[186,117,23],dark=[4,52,44],blue=[37,99,235],purple=[109,40,217];
+  const w=210,m=18;
+
+  doc.setFillColor(...dark); doc.rect(0,0,w,46,'F');
+  doc.setTextColor(...gold); doc.setFontSize(9); doc.setFont(undefined,'bold');
+  doc.text('MISHELL FONTALVO - PSICOLOGA', m, 13);
+  doc.setTextColor(255,255,255); doc.setFontSize(20);
+  doc.text('Informe de Liderazgo Maxwell', m, 27);
+  doc.setFontSize(11); doc.setFont(undefined,'normal'); doc.setTextColor(159,225,203);
+  doc.text('Test de los 5 Niveles de Liderazgo - John C. Maxwell', m, 38);
+  doc.setFillColor(...em); doc.rect(0,46,w,2,'F');
+
+  let y=56;
+  doc.setFillColor(240,247,244); doc.roundedRect(m,y,w-m*2,54,4,4,'F');
+  doc.setTextColor(30,30,30); doc.setFontSize(12); doc.setFont(undefined,'bold');
+  doc.text('Datos del evaluado', m+6, y+9);
+  doc.setFont(undefined,'normal'); doc.setFontSize(10);
+  const campos=[['Nombre',d.nombre],['Cargo',d.cargo],['Empresa',d.empresa],['Ciudad',d.ciudad||'-'],['Correo',d.email||'-'],['Area',d.area||'-'],['Personas que lidera',d.personas||'-'],['Fecha',d.fecha]];
+  let col=0,yc=y+19;
+  campos.forEach(([k,v])=>{
+    const x=col===0?m+6:m+6+(w-m*2)/2;
+    doc.setTextColor(100,100,100); doc.text(k+':', x, yc);
+    doc.setTextColor(30,30,30); doc.text(String(v||'-').substring(0,26), x+30, yc);
+    col++; if(col===2){col=0;yc+=8;}
+  });
+  y+=62;
+
+  doc.setFillColor(...dark); doc.roundedRect(m,y,w-m*2,38,5,5,'F');
+  doc.setTextColor(...gold); doc.setFontSize(9); doc.setFont(undefined,'bold');
+  doc.text('NIVEL IDENTIFICADO', m+10, y+10);
+  doc.setFontSize(30); doc.setTextColor(255,255,255);
+  doc.text(String(nivel), m+10, y+27);
+  doc.setFontSize(17); doc.setFont(undefined,'bold');
+  doc.text(n.name.toUpperCase(), m+26, y+27);
+  doc.setFontSize(9); doc.setFont(undefined,'normal'); doc.setTextColor(159,225,203);
+  const subLines=doc.splitTextToSize(n.sub, w-m*2-40);
+  doc.text(subLines, m+10, y+35);
+  y+=46;
+
+  function addSection(titulo, texto, colorFill, colorBorder, colorText, colorTitle) {
+    if (y>240) { doc.addPage(); y=18; }
+    const lines=doc.splitTextToSize(String(texto), w-m*2-14);
+    const h=lines.length*5.8+20;
+    doc.setFillColor(...colorFill); doc.roundedRect(m,y,w-m*2,h,3,3,'F');
+    doc.setFillColor(...colorBorder); doc.rect(m,y,3,h,'F');
+    doc.setTextColor(...colorTitle); doc.setFontSize(10); doc.setFont(undefined,'bold');
+    doc.text(titulo, m+8, y+10);
+    doc.setTextColor(...colorText); doc.setFontSize(9); doc.setFont(undefined,'normal');
+    doc.text(lines, m+8, y+18);
+    y+=h+10;
+  }
+
+  addSection('QUE SIGNIFICA ESTE NIVEL?', n.descripcion,[225,245,238],[13,158,117],[8,80,65],[8,80,65]);
+  addSection('FORTALEZAS IDENTIFICADAS', n.fortalezas,[239,246,255],[37,99,235],[30,58,138],[30,58,138]);
+  addSection('AREAS DE OPORTUNIDAD', n.areas,[254,243,199],[186,117,23],[99,56,6],[99,56,6]);
+
+  if (y>220) { doc.addPage(); y=18; }
+  doc.setTextColor(30,30,30); doc.setFontSize(11); doc.setFont(undefined,'bold');
+  doc.text('HERRAMIENTAS PRACTICAS PARA CRECER', m, y+6); y+=14;
+  n.herramientas.forEach(h=>{
+    if (y>250) { doc.addPage(); y=18; }
+    const desc=doc.splitTextToSize(h.desc, w-m*2-14);
+    const hh=desc.length*5.8+20;
+    doc.setFillColor(249,250,251); doc.roundedRect(m,y,w-m*2,hh,3,3,'F');
+    doc.setFillColor(...purple); doc.rect(m,y,3,hh,'F');
+    doc.setTextColor(...purple); doc.setFontSize(9); doc.setFont(undefined,'bold');
+    doc.text('- '+h.titulo, m+8, y+10);
+    doc.setTextColor(50,50,50); doc.setFont(undefined,'normal'); doc.setFontSize(9);
+    doc.text(desc, m+8, y+18);
+    y+=hh+8;
+  });
+
+  addSection('LO QUE DICE MAXWELL', n.maxwell,[245,243,255],[109,40,217],[59,7,100],[59,7,100]);
+
+  doc.setFillColor(...dark); doc.rect(0,287,w,10,'F');
+  doc.setTextColor(...gold); doc.setFontSize(8); doc.setFont(undefined,'normal');
+  doc.text('Mishell Fontalvo - Psicologa  |  Test de Liderazgo Maxwell  |  Documento confidencial', m, 293);
+
+  doc.save('Informe_Liderazgo_'+d.nombre.replace(/ /g,'_')+'.pdf');
+}
+</script>
+</body>
+</html>
